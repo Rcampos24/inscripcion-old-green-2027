@@ -11,6 +11,8 @@ const TARIFAS_RESPALDO = {
   "Adulta": { mensualidad: "$38.000" }
 };
 
+const DESCUENTO_ANUAL = 0.15;
+
 const formatoCLP = new Intl.NumberFormat('es-CL', {
   style: 'currency',
   currency: 'CLP',
@@ -173,19 +175,31 @@ function obtenerMesesPorPlazo(plazo) {
   return normalizarPlazoApadrinamiento(plazo).meses;
 }
 
+function obtenerMesesRestantesAnio(fechaBase = new Date()) {
+  const mesActual = fechaBase.getMonth() + 1; // 1 = Ene, 12 = Dic
+  return Math.max(1, 12 - mesActual + 1);
+}
+
+function capitalizarTexto(texto) {
+  if (!texto) return '';
+  return texto.charAt(0).toUpperCase() + texto.slice(1);
+}
+
 function calcularResumenFinanciero() {
   const mensualidadBase = obtenerMensualidadNumerica();
-  const descuento = 0.15;
+  const hoy = new Date();
+  const anioActual = hoy.getFullYear();
+  const mesInicioNombre = capitalizarTexto(hoy.toLocaleDateString('es-CL', { month: 'long' }));
+  const mesesRestantes = obtenerMesesRestantesAnio(hoy);
 
-  const periodoContable = "Enero 2027 - Diciembre 2027";
-  const mesesACobrar = 12;
+  const periodoContable = `${mesInicioNombre} ${anioActual} - Diciembre ${anioActual}`;
 
   const radioSeleccionado = document.querySelector('input[name="formaPago"]:checked');
   const opcionPago = radioSeleccionado ? radioSeleccionado.value : 'mensual';
   const esAnioCompleto = opcionPago === 'anual';
 
-  const mensualidadConDescuento = Math.round(mensualidadBase * (1 - descuento));
-  const totalAnualConDescuento = mensualidadConDescuento * mesesACobrar;
+  const mensualidadConDescuento = Math.round(mensualidadBase * (1 - DESCUENTO_ANUAL));
+  const totalAnualConDescuento = mensualidadConDescuento * mesesRestantes;
   const cuotaBaseSeleccionada = esAnioCompleto ? totalAnualConDescuento : mensualidadBase;
 
   const selectPadrino = document.getElementById('montoVoluntario');
@@ -203,7 +217,7 @@ function calcularResumenFinanciero() {
 
   return {
     periodoContable,
-    mesesACobrar,
+    mesesACobrar: mesesRestantes,
     opcionPago,
     esAnioCompleto,
     mensualidadBase,
@@ -266,9 +280,10 @@ function calcularPago() {
     }
     contenedorDetalle.innerHTML = htmlMensual;
   } else {
+    const etiquetaMeses = calc.mesesACobrar === 1 ? 'mes restante' : 'meses restantes';
     let htmlAnual = `
       <strong>Resumen Pago Año Completo (15% Dcto.):</strong><br>
-      • Período contable: <strong>${calc.periodoContable}</strong> (${calc.mesesACobrar} meses)<br>
+      • Período contable: <strong>${calc.periodoContable}</strong> (${calc.mesesACobrar} ${etiquetaMeses})<br>
       • Valor mensualidad con 15% dcto.: <strong>${formatoCLP.format(calc.mensualidadConDescuento)}</strong> (antes ${formatoCLP.format(calc.mensualidadBase)})<br>
       • <strong>Total Año Completo a pagar: ${formatoCLP.format(calc.totalAnualConDescuento)}</strong>
     `;
@@ -355,7 +370,7 @@ function construirResumenParaDescarga(datos, calc, respuestaServidor) {
     "Mensualidad base: " + formatoCLP.format(calc.mensualidadBase),
     "Modalidad de pago: " + (calc.esAnioCompleto ? "Pago Año Completo (15% descuento)" : "Pago Mensual"),
     calc.esAnioCompleto
-      ? "Total Año Completo (con descuento): " + formatoCLP.format(calc.totalAnualConDescuento)
+      ? "Total Año Completo (" + calc.mesesACobrar + " meses, con descuento): " + formatoCLP.format(calc.totalAnualConDescuento)
       : null,
     "",
     "--- 2. APADRINAMIENTO ---",
@@ -471,6 +486,7 @@ document.getElementById('formInscripcion').addEventListener('submit', async func
     formaPago: calc.opcionPago,
     modalidadPago: calc.esAnioCompleto ? 'anio_completo' : 'mensual',
     periodoContable: calc.periodoContable,
+    mesesACobrar: calc.mesesACobrar,
     leyoReglamento: Boolean(leyoReglamento),
     aceptoReglamentoCheckbox: aceptoReglamentoCheckbox,
     aceptoReglamentoGuardado: aceptoReglamentoGuardado,
