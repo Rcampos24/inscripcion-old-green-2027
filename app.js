@@ -47,6 +47,13 @@ window.addEventListener('DOMContentLoaded', async function() {
     elPlazo.addEventListener('change', calcularPago);
   }
 
+  const btnDescargar = document.getElementById('btnDescargarReglamento');
+  if (btnDescargar) {
+    btnDescargar.addEventListener('click', function() {
+      leyoReglamento = true;
+    });
+  }
+
   // Cargar tarifas desde Google Sheets si API_URL está configurada
   if (API_URL && !API_URL.includes("PEGA_AQUI")) {
     try {
@@ -64,10 +71,6 @@ window.addEventListener('DOMContentLoaded', async function() {
       console.warn('Usando tarifas locales de respaldo:', err);
     }
   }
-});
-
-document.getElementById('btnDescargarReglamento').addEventListener('click', function() {
-  leyoReglamento = true;
 });
 
 function formatearRutInput(e) {
@@ -384,7 +387,8 @@ function construirResumenParaDescarga(datos, calc, respuestaServidor) {
     "RUT adulto responsable: " + (datos.rutFirmaAdulto || "-"),
     "",
     "--- 6. ACUERDOS Y CONSENTIMIENTOS REGISTRADOS ---",
-    "- Reglamento Interno aceptado: " + (datos.aceptoReglamentoGuardado ? "SÍ" : "NO"),
+    "- Reglamento Interno aceptado: " + (datos.aceptoReglamentoCheckbox ? "SÍ" : "NO"),
+    "- Reglamento Interno descargado: " + (datos.leyoReglamento ? "SÍ" : "NO"),
     "- Gestión Deportiva y Salud: " + datos.consentimientoDeportivo,
     "- Difusión Institucional e Imagen: " + datos.consentimientoImagen,
     "- Comunicaciones Comerciales y Auspicios: " + datos.consentimientoComercial,
@@ -453,7 +457,8 @@ document.getElementById('formInscripcion').addEventListener('submit', async func
   mensaje.style.color = '#333';
   mensaje.textContent = 'Enviando información...';
 
-  const aceptoReglamentoGuardado = Boolean(document.getElementById('aceptoReglamento')?.checked);
+  const aceptoReglamentoCheckbox = Boolean(document.getElementById('aceptoReglamento')?.checked);
+  const aceptoReglamentoGuardado = Boolean(leyoReglamento);
   const catSeleccionada = document.getElementById('categoria').value;
   const calc = calcularResumenFinanciero();
   const opcionApad = document.getElementById('montoVoluntario').value;
@@ -469,7 +474,8 @@ document.getElementById('formInscripcion').addEventListener('submit', async func
     formaPago: calc.opcionPago,
     modalidadPago: calc.esAnioCompleto ? 'anio_completo' : 'mensual',
     periodoContable: calc.periodoContable,
-    leyoReglamento: leyoReglamento,
+    leyoReglamento: Boolean(leyoReglamento),
+    aceptoReglamentoCheckbox: aceptoReglamentoCheckbox,
     aceptoReglamentoGuardado: aceptoReglamentoGuardado,
     nombre: document.getElementById('nombre').value.trim(),
     rut: rutInput,
