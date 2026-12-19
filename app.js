@@ -11,8 +11,6 @@ const TARIFAS_RESPALDO = {
   "Adulta": { mensualidad: "$38.000" }
 };
 
-const MONTO_LICENCIA_APADRINAMIENTO = 30000;
-
 const formatoCLP = new Intl.NumberFormat('es-CL', {
   style: 'currency',
   currency: 'CLP',
@@ -149,7 +147,6 @@ function obtenerMensualidadNumerica() {
 
 function obtenerMontoMensualApadrinamiento(opcion) {
   if (!opcion || opcion === 'No Apoya') return 0;
-  if (opcion === 'Valor licencia completa') return MONTO_LICENCIA_APADRINAMIENTO;
   const limpio = String(opcion).replace(/[^0-9]/g, '');
   const num = parseInt(limpio, 10);
   return isNaN(num) ? 0 : num;
