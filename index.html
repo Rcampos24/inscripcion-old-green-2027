@@ -77,11 +77,6 @@
           <div class="seccion-pago">
             <h3>Forma de Pago</h3>
 
-            <div class="form-group" style="margin-bottom: 12px;">
-              <label for="fechaInscripcion">Fecha de inscripción (referencia para cobro desde Enero 2027):</label>
-              <input type="date" id="fechaInscripcion" name="fechaInscripcion" onchange="calcularPago()">
-            </div>
-
             <label class="radio-option">
               <input type="radio" name="formaPago" value="mensual" checked onchange="calcularPago()">
               <span><strong>Pago Mensual</strong> (Sin descuento - <span id="textoTarifaMensual">$0</span> / mes · incluye total anualidad)</span>
