@@ -48,7 +48,7 @@
           <h3>Reglamento Interno</h3>
           <p style="font-size: 0.94rem; margin-top: 0;">Puedes descargar el reglamento en PDF para su revisión detallada:</p>
 
-          <a href="https://drive.google.com/file/d/1B3-8jfUuopIcy-h6a1MaM_QFANmft74i/view?usp=sharing" target="_blank" class="btn-download" id="btnDescargarReglamento">
+          <a href="https://drive.google.com/file/d/1B3-8jfUuopIcy-h6a1MaM_QFANmft74i/view?usp=sharing" target="_blank" rel="noopener noreferrer" class="btn-download" id="btnDescargarReglamento">
             📄 Descargar Reglamento Interno (PDF)
           </a>
 
@@ -77,9 +77,14 @@
           <div class="seccion-pago">
             <h3>Forma de Pago</h3>
 
+            <div class="form-group" style="margin-bottom: 12px;">
+              <label for="fechaInscripcion">Fecha de inscripción (referencia para cobro desde Enero 2027):</label>
+              <input type="date" id="fechaInscripcion" name="fechaInscripcion" onchange="calcularPago()">
+            </div>
+
             <label class="radio-option">
               <input type="radio" name="formaPago" value="mensual" checked onchange="calcularPago()">
-              <span><strong>Pago Mensual</strong> (Sin descuento - <span id="textoTarifaMensual">$26.000</span> / mes)</span>
+              <span><strong>Pago Mensual</strong> (Sin descuento - <span id="textoTarifaMensual">$0</span> / mes · incluye total anualidad)</span>
             </label>
 
             <label class="radio-option">
@@ -319,6 +324,6 @@
 
     </div>
 
-    <script src="app.js"></script>
+    <script src="app.js" defer></script>
   </body>
 </html>
